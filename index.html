@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Asistencia · Hospital La Florida</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+```
+body {
+  min-height: 100vh; min-height: 100dvh;
+  background: linear-gradient(160deg, #0a1628 0%, #0d2a1f 55%, #0a1628 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  padding: 28px 20px; position: relative; overflow: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(0,180,100,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(0,120,200,0.07) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.container {
+  width: 100%; max-width: 360px;
+  display: flex; flex-direction: column; align-items: center;
+  animation: fadeUp 0.6s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.cross { margin-bottom: 14px; opacity: 0.75; }
+.subtitle {
+  color: #00c97a; font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; margin-bottom: 7px; font-weight: 500;
+}
+h1 {
+  color: #eef7f2; font-family: 'Lora', serif;
+  font-size: 24px; font-weight: 400; text-align: center;
+}
+.divider {
+  width: 56px; height: 1px;
+  background: linear-gradient(90deg, transparent, #00c97a, transparent);
+  margin: 22px 0 26px;
+}
+
+.card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(0,201,122,0.18);
+  border-radius: 18px; padding: 18px 22px;
+  width: 100%; margin-bottom: 32px;
+}
+.row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 11px; margin-bottom: 11px;
+  border-bottom: 1px solid rgba(255,255,255,0.055);
+}
+.row:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+.row-label {
+  color: rgba(255,255,255,0.32); font-size: 9.5px;
+  letter-spacing: 2.5px; text-transform: uppercase; flex-shrink: 0; margin-right: 12px;
+}
+.row-value { color: #dff0e9; font-size: 13px; font-family: 'Lora', serif; text-align: right; }
+
+.buttons { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+.btn {
+  border-radius: 16px; padding: 22px 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; border: none; width: 100%;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-entrada { background: rgba(0,201,122,0.11); border: 1.5px solid rgba(0,201,122,0.45) !important; }
+.btn-salida  { background: rgba(77,184,255,0.09); border: 1.5px solid rgba(77,184,255,0.38) !important; }
+
+.btn-label { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; letter-spacing: 5px; }
+.btn-entrada .btn-label { color: #00c97a; }
+.btn-salida  .btn-label { color: #4db8ff; }
+.btn-icon { font-size: 22px; opacity: 0.75; }
+.btn-entrada .btn-icon { color: #00c97a; }
+.btn-salida  .btn-icon { color: #4db8ff; }
+
+.spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  animation: spin 0.7s linear infinite;
+  display: none; flex-shrink: 0;
+}
+.btn-entrada .spinner { border-top-color: #00c97a; }
+.btn-salida  .spinner { border-top-color: #4db8ff; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed; bottom: 36px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  font-size: 13px; font-weight: 500; letter-spacing: 0.2px;
+  padding: 13px 26px; border-radius: 100px;
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none; white-space: nowrap; z-index: 100;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.ok   { background: #00c97a; color: #062010; }
+.toast.err  { background: #ff5252; color: #fff; }
+.toast.wait { background: rgba(255,255,255,0.1); color: #eef7f2; border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(10px); }
+
+.history { width: 100%; margin-top: 28px; }
+.history-title {
+  color: rgba(255,255,255,0.2); font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; text-align: center; margin-bottom: 10px;
+}
+.h-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 7px;
+}
+.h-tipo { font-size: 12px; font-weight: 600; letter-spacing: 2px; }
+.h-tipo.entrada { color: #00c97a; }
+.h-tipo.salida  { color: #4db8ff; }
+.h-hora { color: rgba(255,255,255,0.28); font-size: 11px; }
+
+.footer {
+  color: rgba(255,255,255,0.18); font-size: 11px;
+  margin-top: 32px; text-align: center; line-height: 1.8;
+}
+```
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="cross">
+    <svg width="34" height="34" viewBox="0 0 34 34">
+      <rect x="13" y="1" width="8" height="32" rx="2.5" fill="#00c97a"/>
+      <rect x="1"  y="13" width="32" height="8" rx="2.5" fill="#00c97a"/>
+    </svg>
+  </div>
+
+  <div class="subtitle">Hospital La Florida</div>
+  <h1>Registro de Asistencia</h1>
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="row"><span class="row-label">Estudiante</span><span class="row-value">Manuel Barroilhet</span></div>
+    <div class="row"><span class="row-label">RUT</span><span class="row-value">20997465-7</span></div>
+    <div class="row"><span class="row-label">Tutor</span><span class="row-value">Dra Correa</span></div>
+    <div class="row"><span class="row-label">Unidad</span><span class="row-value">Pediatría</span></div>
+    <div class="row"><span class="row-label">Centro</span><span class="row-value">PUC · Medicina · Internado</span></div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn btn-entrada" id="bEnt" onclick="enviar('Entrada')">
+      <span class="btn-label">ENTRADA</span>
+      <span class="btn-icon" id="iEnt">→</span>
+      <div class="spinner" id="sEnt"></div>
+    </button>
+    <button class="btn btn-salida" id="bSal" onclick="enviar('Salida')">
+      <span class="btn-label">SALIDA</span>
+      <span class="btn-icon" id="iSal">←</span>
+      <div class="spinner" id="sSal"></div>
+    </button>
+  </div>
+
+  <div id="historial"></div>
+
+  <p class="footer">Un toque · Sin abrir nada más</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const WEBHOOK = "https://n8n-francisco-78mz.onrender.com/webhook/asistencia-hospital";
+
+  let hist = JSON.parse(localStorage.getItem('hist') || '[]');
+  renderHist();
+
+  function toast(msg, tipo, ms = 3500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + tipo + ' show';
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function setLoading(tipo, on) {
+    const isEnt = tipo === 'Entrada';
+    document.getElementById('bEnt').disabled = on;
+    document.getElementById('bSal').disabled = on;
+    document.getElementById(isEnt ? 'iEnt' : 'iSal').style.display = on ? 'none' : '';
+    document.getElementById(isEnt ? 'sEnt' : 'sSal').style.display = on ? 'block' : 'none';
+  }
+
+  async function enviar(tipo) {
+    setLoading(tipo, true);
+    toast('Enviando ' + tipo + '…', 'wait', 15000);
+
+    try {
+      // GET con tipo como query param
+      const url = WEBHOOK + '?tipo=' + encodeURIComponent(tipo);
+      const res = await fetch(url, { method: 'GET' });
+
+      if (res.ok) {
+        const now = new Date();
+        const hora = now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+        const fecha = now.toLocaleDateString('es-CL');
+        hist.unshift({ tipo, hora, fecha });
+        if (hist.length > 20) hist.pop();
+        localStorage.setItem('hist', JSON.stringify(hist));
+        renderHist();
+        toast('✓ ' + tipo + ' registrada · ' + hora, 'ok');
+      } else {
+        toast('Error ' + res.status + ' — intenta de nuevo', 'err');
+      }
+    } catch (e) {
+      toast('Sin conexión — revisa internet', 'err');
+    } finally {
+      setLoading(tipo, false);
+    }
+  }
+
+  function renderHist() {
+    const hoy = new Date().toLocaleDateString('es-CL');
+    const items = hist.filter(h => h.fecha === hoy);
+    const el = document.getElementById('historial');
+    if (!items.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <div class="history">
+        <div class="history-title">Registros de hoy</div>
+        ${items.map(h => `
+          <div class="h-item">
+            <span class="h-tipo ${h.tipo.toLowerCase()}">${h.tipo.toUpperCase()}</span>
+            <span class="h-hora">${h.hora}</span>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+</script>
+
+</body>
+</html>
